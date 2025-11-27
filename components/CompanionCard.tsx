@@ -20,7 +20,7 @@ const CompanionCard = ({
   duration,
   color,
 }: CompanionCardProps) => {
-  const [loading, setLoading] = useState(0);
+  const [loading, setLoading] = useState(false);
   const handleClick = () => {
     setLoading(true);
   };
@@ -48,18 +48,19 @@ const CompanionCard = ({
         />
         <p className="text-sm">{duration} minutes</p>
       </div>
-      <Link href={`/companions/${id}`} className="w-full ">
-        <button
-          className="btn-primary w-full justify-center flex items-center gap-2"
-          onClick={handleClick}
-        >
+      <Link
+        href={`/companions/${id}`}
+        className="w-full "
+        onClick={handleClick}
+      >
+        <button className="btn-primary w-full justify-center flex items-center gap-2">
           {loading ? (
             <>
               <Loader2 className="animate-spin h-5 w-5" />
               Loading...
             </>
           ) : (
-            "launch lession"
+            "Launch lession"
           )}
         </button>
       </Link>
