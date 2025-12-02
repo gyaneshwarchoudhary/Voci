@@ -3,6 +3,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
+import { Loader2 } from "lucide-react";
 import {
   Form,
   FormControl,
@@ -22,6 +23,7 @@ import { Input } from "@/components/ui/input";
 import { subjects } from "@/constants";
 import { createCompanion } from "@/lib/actions/companion.actions";
 import { redirect } from "next/navigation";
+import { useState } from "react";
 
 const formSchema = z.object({
   name: z.string().min(1, { message: "Companion is required" }),
@@ -34,16 +36,19 @@ const formSchema = z.object({
     .min(2, { message: "Duration must be at least 2 and greater than 0" })
     .max(10, { message: "Duration should not be greater than 10 minutes" }),
 });
-const onSubmit = async (values: z.infer<typeof formSchema>) => {
-  const companion = await createCompanion(values);
-  if (companion) {
-    redirect(`/companions/${companion.id}`);
-  } else {
-    console.log("Failed to create a companion");
-    redirect("/");
-  }
-};
 const CompanionForm = () => {
+  const [loading, setLoading] = useState(false);
+  const onSubmit = async (values: z.infer<typeof formSchema>) => {
+    setLoading(true);
+    const companion = await createCompanion(values);
+    if (companion) {
+      redirect(`/companions/${companion.id}`);
+    } else {
+      console.log("Failed to create a companion");
+      redirect("/");
+    }
+  };
+
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -184,8 +189,9 @@ const CompanionForm = () => {
                 <FormControl>
                   <Input
                     type="number"
-                    placeholder="15"
                     {...field}
+                    onChange={(e) => field.onChange(Number(e.target.value))}
+                    placeholder="15"
                     className="input"
                   />
                 </FormControl>
@@ -194,7 +200,14 @@ const CompanionForm = () => {
             )}
           />
           <Button type="submit" className="w-full cursor-pointer">
-            Built Your Companion
+            {loading ? (
+              <>
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                Creating....
+              </>
+            ) : (
+              " Build you companion"
+            )}
           </Button>
         </form>
       </Form>
